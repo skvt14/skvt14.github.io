@@ -1,1 +1,121 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Questions and Answers</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f3f6fb;
+      color: #17263c;
+      font: 1rem/1.6 system-ui, sans-serif;
+    }
+
+    main {
+      width: min(46rem, calc(100% - 2rem));
+      margin: clamp(2rem, 7vw, 5rem) auto;
+    }
+
+    h1 {
+      margin: 0 0 1.5rem;
+      font: 500 clamp(2rem, 6vw, 3.25rem)/1.1 Georgia, serif;
+    }
+
+    details {
+      margin-bottom: .85rem;
+      overflow: hidden;
+      background: white;
+      border: 1px solid #cdd8e7;
+      border-radius: .85rem;
+    }
+
+    details[open] {
+      border-color: #398577;
+      box-shadow: 0 6px 18px #17263c12;
+    }
+
+    summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      font-weight: 650;
+      list-style: none;
+      cursor: pointer;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+    summary:hover { background: #f1f7fa; }
+    details[open] summary { background: #e7f5f1; }
+
+    summary:focus-visible {
+      outline: 2px solid #006d5d;
+      outline-offset: -4px;
+    }
+
+    .icon {
+      display: grid;
+      flex: 0 0 1.75rem;
+      height: 1.75rem;
+      place-items: center;
+      border-radius: 50%;
+      background: #dcefe9;
+      color: #155f53;
+    }
+
+    .icon::before { content: "+"; }
+    details[open] .icon::before { content: "−"; }
+
+    .answer { padding: .25rem 1.25rem .75rem; }
+    .answer p { margin: .75rem 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Questions and Answers</h1>
+
+    <!-- Copy a details block to add another question. -->
+    <details name="questions">
+      <summary>
+        What is a greedy algorithm?
+        <span class="icon" aria-hidden="true"></span>
+      </summary>
+      <div class="answer">
+        <p>A greedy algorithm makes the best available local choice at each
+          step. A correctness proof must show that these choices lead to a
+          globally optimal solution.</p>
+      </div>
+    </details>
+
+    <details name="questions">
+      <summary>
+        How does merge sort use divide and conquer?
+        <span class="icon" aria-hidden="true"></span>
+      </summary>
+      <div class="answer">
+        <p>Merge sort divides the array into two halves, recursively sorts
+          each half, and merges the two sorted halves in linear time. Its
+          overall running time is O(n log n).</p>
+      </div>
+    </details>
+
+    <details name="questions">
+      <summary>
+        When is dynamic programming useful?
+        <span class="icon" aria-hidden="true"></span>
+      </summary>
+      <div class="answer">
+        <p>Dynamic programming is useful when a problem can be expressed
+          in terms of smaller subproblems whose answers can be stored and
+          reused. For example, in the 0–1 knapsack problem, a state can record
+          the best value obtainable using the first i items and capacity w.</p>
+      </div>
+    </details>
+  </main>
+</body>
+</html>
