@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Technique Comparison</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f4f6fa;
+      color: #172840;
+      font: 1rem/1.55 system-ui, sans-serif;
+    }
+
+    .container {
+      width: min(1200px, 92%);
+      margin-inline: auto;
+    }
+
+    header {
+      padding: 4rem 0 5rem;
+      background: #101f36;
+      color: white;
+      border-bottom: 4px solid #5be0c2;
+    }
+
+    h1 {
+      margin: 0;
+      font: 500 clamp(2.5rem, 7vw, 4.5rem) / 1.05 Georgia, serif;
+    }
+
+    header p { margin-bottom: 0; color: #c5d5e9; }
+    main { margin-top: -2rem; }
+
+    .panel {
+      overflow: hidden;
+      background: white;
+      border: 1px solid #dbe3ef;
+      border-radius: 16px;
+      box-shadow: 0 12px 26px #182c4d14;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: .75rem;
+      padding: 1rem 1.25rem;
+    }
+
+    h2 { margin: 0; font-size: 1rem; }
+
+    button {
+      padding: .55rem .9rem;
+      border: 1px solid #b6c7d9;
+      border-radius: 8px;
+      background: white;
+      color: inherit;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #edit { background: #164e51; color: white; }
+
+    .table-scroll { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      min-width: 820px;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 1rem;
+      vertical-align: top;
+      border-top: 1px solid #dbe3ef;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    thead th { background: #e9eef6; }
+
+    tr > th:first-child {
+      position: sticky;
+      left: 0;
+      box-shadow: 1px 0 #dbe3ef;
+    }
+
+    tbody th {
+      background: #edf8f6;
+      border-left: 4px solid #219985;
+    }
+
+    tbody tr:nth-child(2) th {
+      background: #eef2fb;
+      border-left-color: #546fc0;
+    }
+
+    td { height: 5.5rem; }
+
+    td:empty:not([contenteditable])::before {
+      content: "—";
+      color: #576b83;
+    }
+
+    [contenteditable] {
+      background: #fff8e7 !important;
+      box-shadow: inset 0 0 0 1px #cbb77d;
+    }
+
+    :focus-visible { outline: 2px solid #008375; outline-offset: -3px; }
+    #status { color: #39536c; font-size: .875rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Technique comparison</h1>
+      <p>Compare three techniques across the same criteria.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel" aria-labelledby="matrix-title">
+      <div class="toolbar">
+        <h2 id="matrix-title">Comparison matrix</h2>
+        <div>
+          <button type="button" id="cancel" hidden>Cancel</button>
+          <button type="button" id="edit">Edit comparison</button>
+        </div>
+      </div>
+
+      <div class="table-scroll" tabindex="0" role="region"
+           aria-labelledby="matrix-title">
+        <table aria-labelledby="matrix-title">
+          <thead>
+            <tr>
+              <th scope="col">Technique</th>
+              <th scope="col">Core idea</th>
+              <th scope="col">Applicability</th>
+              <th scope="col">Complexity</th>
+              <th scope="col">Strengths</th>
+              <th scope="col">Limitations</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Technique 1</th>
+              <td></td><td></td><td></td><td></td><td></td>
+            </tr>
+            <tr>
+              <th scope="row">Technique 2</th>
+              <td></td><td></td><td></td><td></td><td></td>
+            </tr>
+            <tr>
+              <th scope="row">Technique 3</th>
+              <td></td><td></td><td></td><td></td><td></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <p id="status" role="status"></p>
+  </main>
+
+  <script>
+    const cells = [...document.querySelectorAll("th, td")];
+    const edit = document.querySelector("#edit");
+    const cancel = document.querySelector("#cancel");
+    const status = document.querySelector("#status");
+    const storageKey = "technique-comparison-matrix-v1";
+    const defaults = cells.map(cell => cell.textContent);
+
+    let values = defaults;
+    let editing = false;
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      if (Array.isArray(saved) && saved.length === cells.length &&
+          saved.every(value => typeof value === "string")) {
+        values = saved;
+      }
+    } catch {
+      // The default table is available if browser storage cannot be read.
+    }
+
+    function render() {
+      cells.forEach((cell, index) => {
+        cell.textContent = values[index];
+        if (editing) {
+          cell.setAttribute("contenteditable", "plaintext-only");
+        } else {
+          cell.removeAttribute("contenteditable");
+        }
+      });
+
+      cancel.hidden = !editing;
+      edit.textContent = editing ? "Save changes" : "Edit comparison";
+    }
+
+    edit.addEventListener("click", () => {
+      if (editing) {
+        values = cells.map((cell, index) => cell.innerText.trim() || defaults[index]);
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(values));
+          status.textContent = "Changes saved in this browser.";
+        } catch {
+          status.textContent = "Changes will be visible until the page is reloaded.";
+        }
+      } else {
+        status.textContent = "Select any heading or cell to edit it.";
+      }
+
+      editing = !editing;
+      render();
+      if (editing) cells[0].focus();
+    });
+
+    cancel.addEventListener("click", () => {
+      editing = false;
+      render();
+      status.textContent = "Edits discarded.";
+      edit.focus();
+    });
+
+    render();
+  </script>
+</body>
+</html>
