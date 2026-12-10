@@ -157,7 +157,7 @@
             </tr>
             <tr>
               <th scope="row">Divide and Conquer</th>
-              <td><a href="Dc1subproblem.html">Onesubproblem</a><td data-static><a href="Dc2subproblems.html">Two subproblem</a></td><td></td><td></td><td></td>
+              <td data-static><a href="Dc1subproblem.html">Onesubproblem</a><td data-static><a href="Dc2subproblems.html">Two subproblem</a></td><td></td><td></td><td></td>
             </tr>
             <tr>
               <th scope="row">Dynamic Programming</th>
@@ -191,19 +191,21 @@
       // The default table is available if browser storage cannot be read.
     }
 
-    function render() {
-      cells.forEach((cell, index) => {
-        cell.textContent = values[index];
-        if (editing) {
-          cell.setAttribute("contenteditable", "plaintext-only");
-        } else {
-          cell.removeAttribute("contenteditable");
-        }
-      });
+  function render() {
+  cells.forEach((cell, index) => {
+    if (cell.hasAttribute("data-static")) return;
 
-      cancel.hidden = !editing;
-      edit.textContent = editing ? "Save changes" : "Edit comparison";
+    cell.textContent = values[index];
+    if (editing) {
+      cell.setAttribute("contenteditable", "plaintext-only");
+    } else {
+      cell.removeAttribute("contenteditable");
     }
+  });
+
+  cancel.hidden = !editing;
+  edit.textContent = editing ? "Save changes" : "Edit comparison";
+}
 
     edit.addEventListener("click", () => {
       if (editing) {
